@@ -51,15 +51,15 @@ final class Physical {
     private static final double[] CUTS=java.util.Arrays.stream(PARTS)
         .flatMapToDouble(b->java.util.stream.DoubleStream.of(b[0],b[3])).distinct().sorted().toArray();
     static void draw(PoseStack.Pose pose,MultiBufferSource buffers,int light,int side,double clock,
-                     double age,double yaw,double pitch,boolean crouch,double guard,int index){
+                     double age,double yaw,double pitch,boolean crouch,double guard,int index,double run){
         VertexConsumer out=buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         Frame[] frames=new Frame[CUTS.length];
         Vec3 up=new Vec3(0,-1,0);
         for(int i=0;i<CUTS.length;i++){
             double t=CUTS[i];
-            Vec3 c=pos(side,t,clock,age,yaw,pitch,crouch,guard,index);
-            Vec3 tangent=pos(side,min(1,t+.012),clock,age,yaw,pitch,crouch,guard,index)
-                .subtract(pos(side,max(0,t-.012),clock,age,yaw,pitch,crouch,guard,index)).normalize();
+            Vec3 c=pos(side,t,clock,age,yaw,pitch,crouch,guard,index,run);
+            Vec3 tangent=pos(side,min(1,t+.012),clock,age,yaw,pitch,crouch,guard,index,run)
+                .subtract(pos(side,max(0,t-.012),clock,age,yaw,pitch,crouch,guard,index,run)).normalize();
             Vec3 across=up.cross(tangent);
             if(across.lengthSqr()<1e-7) across=new Vec3(1,0,0).cross(tangent);
             across=across.normalize();
@@ -99,8 +99,8 @@ final class Physical {
             }
         }
     }
-    private static Vec3 pos(int side,double t,double clock,double age,double yaw,double pitch,boolean crouch,double guard,int index){
-        Curve.Point p=index>=10 ? Curve.fourthStrike(index-10,t,clock,age,yaw,pitch,guard) : Curve.at(side,t,clock,age,yaw,pitch);
+    private static Vec3 pos(int side,double t,double clock,double age,double yaw,double pitch,boolean crouch,double guard,int index,double run){
+        Curve.Point p=index>=10 ? Curve.fourthStrike(index-10,t,clock,age,yaw,pitch,guard,run) : Curve.at(side,t,clock,age,yaw,pitch,run);
         return new Vec3(p.x(),1.501-p.y()+(crouch?.14*(1-t):0),-p.z());
     }
 }

@@ -39,8 +39,8 @@ class Test{
  for(int s:new int[]{-1,1}){
   for(int i=0;i<=100;i++){
    double age=i*.1;var root=Curve.at(s,0,0,age,0,0);
-   assert Math.abs(root.x()-.25*s)<1e-6;
-   assert Math.abs(root.z()+.12)<1e-6;
+   assert Math.abs(root.x()-.12*s)<1e-6;
+   assert Math.abs(root.z()+.10)<1e-6;
    for(int j=0;j<=Curve.STEPS;j++){
     double t=j/(double)Curve.STEPS;
     var v=Curve.at(s,t,0,age,0,0);

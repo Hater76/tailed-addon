@@ -19,6 +19,7 @@ public final class Gait {
         airborne=!ground;
     }
     private static double lerp(double a,double b,double t){return a+(b-a)*t;}
+    public double run(double partial){return min(1,1.18*lerp(previousSpeed,speed,partial));}
     public Curve.Point chakra(int side,double t,double clock,double walk,double partial){
         double run=lerp(previousSpeed,speed,partial);
         run=min(1,run*1.18);

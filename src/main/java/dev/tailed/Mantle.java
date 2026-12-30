@@ -40,6 +40,8 @@ public final class Mantle {
     public static void draw(Player p,HumanoidModel<?> m,PoseStack pose,MultiBufferSource source,
                             int light,float walk,float amount,float partial,int stage){
         if(stage==3){
+            Gait gait=GAITS.computeIfAbsent(p,key->new Gait());
+            gait.update(p.tickCount,amount,p.isSprinting(),p.onGround(),p.getY()-p.yo);
             double clock=p.tickCount+partial;
             Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
             float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
@@ -47,7 +49,7 @@ public final class Mantle {
                 boolean use=side!=0 && motion!=null && motion.form()==3 && motion.side()==side;
                 double age=use?p.level().getGameTime()-motion.time()+partial:-1;
                 Physical.draw(pose.last(),source,light,side,clock,age,
-                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1);
+                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1,gait.run(partial));
             }
             return;
         }
@@ -95,7 +97,9 @@ public final class Mantle {
         }
     }
     private static final java.util.Map<Player,double[]> GUARDS=new java.util.WeakHashMap<>();
-    public static boolean guard(Player p,PoseStack pose,MultiBufferSource source,int light,float partial){
+    public static boolean guard(Player p,PoseStack pose,MultiBufferSource source,int light,float partial,float walkAmount){
+        Gait gait=GAITS.computeIfAbsent(p,key->new Gait());
+        gait.update(p.tickCount,walkAmount,p.isSprinting(),p.onGround(),p.getY()-p.yo);
         double[] state=GUARDS.computeIfAbsent(p,k->new double[]{-1,0,0});
         if(state[0]!=p.tickCount){
             state[0]=p.tickCount; state[2]=state[1];
@@ -110,7 +114,7 @@ public final class Mantle {
             boolean use=motion!=null && motion.form()==4 && i==(motion.side()==1?2:3) && !Tailed.blocking(p);
             double age=use?p.level().getGameTime()-motion.time()+partial:-1;
             Physical.draw(pose.last(),source,light,i%2==0?1:-1,p.tickCount+partial,age,
-                use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),amount,i+10);
+                use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),amount,i+10,gait.run(partial));
         }
         return true;
     }

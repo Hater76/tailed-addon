@@ -30,7 +30,7 @@ public abstract class MantleHook {
         if(!(e instanceof Player p)) return;
         int stage=Tailed.stage(p);
         if(stage==4){
-            if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial)){
+            if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial,amount)){
                 tails$restoreBody=model.body.visible;
                 model.body.visible=false; // always suppress native tails in stage four; retain horns
             }
