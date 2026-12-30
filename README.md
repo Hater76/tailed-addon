@@ -46,3 +46,6 @@ Minecraft 1.20.1 • Forge 47.4.0 • Java 17 • Ninshu Origins 0.4.2.7.1-1.20.
 - Strike path uses polar interpolation and torso clearance, shared with server hit detection.
 - Guard uses staggered diagonal wraps and retains native head appendages by suppressing only the original body root during guard rendering.
 - Standalone Curve/Gait assertions passed; Forge build and in-game rendering not verified.
+
+## 0.3.4
+Stage three renders physical tails only; hair cloak limited to stages one and two. Stage four uses eight continuous procedural tails at rest and during guard, with native horns retained. Both physical forms share the same tail mesh and scale family. Added tapered animated wisps and rising chakra motes. Pure Java curve tests passed; Forge build and in-game visuals not verified.

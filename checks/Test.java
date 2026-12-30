@@ -2,6 +2,18 @@ import dev.tailed.Curve;
 import dev.tailed.Gait;
 class Test{
  public static void main(String[] a){
+ for(int index=0;index<8;index++) for(int j=0;j<=100;j++){
+  double t=j/100.;
+  var idle=Curve.fourthIdle(index,t,12); var guard=Curve.guard(index,t,12);
+  var start=Curve.guardTransition(index,t,12,0); var end=Curve.guardTransition(index,t,12,1);
+  assert Math.abs(start.x()-idle.x())+Math.abs(start.z()-idle.z())<1e-8;
+  assert Math.abs(end.x()-guard.x())+Math.abs(end.z()-guard.z())<1e-8;
+  for(int k=0;k<=100;k++){
+   var v=Curve.guardTransition(index,t,12,k/100.);
+   assert Double.isFinite(v.x()+v.y()+v.z());
+   assert Math.hypot(v.x(),v.z())>=Math.min(Math.hypot(idle.x(),idle.z()),Math.hypot(guard.x(),guard.z()))-1e-8;
+  }
+ }
  for(int side:new int[]{-1,1}){
   Gait g=new Gait();
   g.update(0,0,false,true,0);

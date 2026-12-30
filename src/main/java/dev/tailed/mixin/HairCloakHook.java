@@ -12,7 +12,7 @@ public abstract class HairCloakHook {
     private static void tails$color(LivingEntity entity,CallbackInfoReturnable<Integer> cir){
         if(entity instanceof Player p){
             int stage=Tailed.stage(p);
-            if(stage>=1 && stage<=3 && cir.getReturnValue()==0) cir.setReturnValue(0xFF6B39);
+            if(stage>=1 && stage<=2 && cir.getReturnValue()==0) cir.setReturnValue(0xFF6B39);
         }
     }
 }

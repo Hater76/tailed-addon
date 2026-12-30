@@ -32,7 +32,7 @@ public abstract class MantleHook {
         if(stage==4){
             if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial)){
                 tails$restoreBody=model.body.visible;
-                model.body.visible=false; // keep native head/horns, suppress native tails
+                model.body.visible=false; // always suppress native tails in stage four; retain horns
             }
             return;
         }

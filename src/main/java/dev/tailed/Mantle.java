@@ -39,6 +39,18 @@ public final class Mantle {
     private static final java.util.Map<Player,Gait> GAITS=new java.util.WeakHashMap<>();
     public static void draw(Player p,HumanoidModel<?> m,PoseStack pose,MultiBufferSource source,
                             int light,float walk,float amount,float partial,int stage){
+        if(stage==3){
+            double clock=p.tickCount+partial;
+            Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
+            float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
+            for(int side=-1;side<=1;side++){
+                boolean use=side!=0 && motion!=null && motion.side()==side;
+                double age=use?p.level().getGameTime()-motion.time()+partial:-1;
+                Physical.draw(pose.last(),source,light,side,clock,age,
+                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1);
+            }
+            return;
+        }
         int tick=p.tickCount;
         VertexConsumer out=source.getBuffer(RenderType.entityTranslucentCull(CORE[stage]));
         boolean slim=p instanceof AbstractClientPlayer client && "slim".equals(client.getModelName());
@@ -74,16 +86,12 @@ public final class Mantle {
             wisp(side<0?m.rightArm:m.leftArm,pose,flames,clock,side*.14,.45,.065,.13,.43,side+6);
             wisp(side<0?m.rightLeg:m.leftLeg,pose,flames,clock,side*.125,.6,.12,.11,.38,side+8);
             wisp(m.head,pose,flames,clock,side*.21,-.27,.24,.12,.37,side+10);
-        }
-        if(stage==3){
-            Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
-            float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
-            for(int side=-1;side<=1;side++){
-                boolean use=side!=0 && motion!=null && motion.side()==side;
-                double age=use?p.level().getGameTime()-motion.time()+partial:-1;
-                Physical.draw(pose.last(),source,light,side,clock,age,
-                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1);
-            }
+            wisp(m.body,pose,flames,clock,side*.24,.35,-.17,.095,.35,side+14);
+            wisp(m.body,pose,flames,clock,side*.12,.58,.20,.085,.30,side+18);
+            wisp(side<0?m.rightArm:m.leftArm,pose,flames,clock,side*.13,.22,-.14,.075,.32,side+22);
+            wisp(m.head,pose,flames,clock,side*.15,-.38,-.19,.09,.32,side+26);
+            sparks(m.body,pose,flames,clock,side,stage);
+
         }
     }
     private static final java.util.Map<Player,double[]> GUARDS=new java.util.WeakHashMap<>();
@@ -94,10 +102,26 @@ public final class Mantle {
             state[1]+= .35*((Tailed.blocking(p)?1:0)-state[1]);
         }
         double amount=state[2]+(state[1]-state[2])*partial;
-        if(amount<.025) return false;
+        amount=max(0,min(1,amount));
+        amount=amount*amount*(3-2*amount);
         for(int i=0;i<8;i++) Physical.draw(pose.last(),source,light,i%2==0?1:-1,
-            p.tickCount+partial,-1,0,0,p.isCrouching(),amount,i);
+            p.tickCount+partial,-1,0,0,p.isCrouching(),amount,i+10);
         return true;
+    }
+    private static void sparks(ModelPart part,PoseStack stack,VertexConsumer out,double clock,int side,int stage){
+        if(!part.visible) return;
+        stack.pushPose(); part.translateAndRotate(stack);
+        for(int i=0;i<6+stage*3;i++){
+            double life=((clock*.045+i*.173+(side+1)*.13)%1);
+            double angle=i*2.399+clock*.045;
+            double r=.28+.18*life;
+            Vec3 c=new Vec3(side*.08+r*cos(angle),.68-1.15*life,r*sin(angle));
+            double size=.018+.025*sin(PI*life);
+            Paint paint=new Paint(stack.last(),out,((int)clock+i)%9,9,(int)(190*sin(PI*life)));
+            for(Vec3 axis:new Vec3[]{new Vec3(size,0,0),new Vec3(0,0,size)})
+                paint.face(c.subtract(axis),c.add(0,-size*2,0),c.add(axis),c.add(0,size*2,0));
+        }
+        stack.popPose();
     }
     private static void wisp(ModelPart part,PoseStack stack,VertexConsumer out,double clock,
                              double x,double y,double z,double w,double h,int seed){
@@ -108,8 +132,10 @@ public final class Mantle {
         Vec3 foot=new Vec3(x,y,z),top=foot.add(.075*sin(phase),-h*(1+.23*cos(phase)),.07+.06*sin(phase));
         Paint paint=new Paint(stack.last(),out,((int)clock+seed*2)%9,9,210);
         for(Vec3 axis:new Vec3[]{new Vec3(w,0,0),new Vec3(0,0,w)}){
-            Vec3 tip=axis.scale(.62);
-            paint.face(top.subtract(tip),top.add(tip),foot.add(axis),foot.subtract(axis));
+            Vec3 mid=foot.lerp(top,.52).add(.04*sin(phase+1),0,.025*cos(phase));
+            Vec3 waist=axis.scale(.68),tip=axis.scale(.10);
+            paint.face(mid.subtract(waist),mid.add(waist),foot.add(axis),foot.subtract(axis));
+            paint.face(top.subtract(tip),top.add(tip),mid.add(waist),mid.subtract(waist));
         }
         stack.popPose();
     }

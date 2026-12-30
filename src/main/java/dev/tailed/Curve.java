@@ -60,5 +60,20 @@ public final class Curve {
         return new Point(r*sin(angle),y+.035*sin(clock*.12+phase+t*4)*t,r*cos(angle));
     }
 
+    // Eight independent idle paths share the same scale as the three-tail form.
+    public static Point fourthIdle(int index,double t,double clock){
+        int side=index%2==0?1:-1;
+        int row=index/2;
+        Point base=at(side,t,clock+row*4,-1,0,0);
+        return new Point(base.x()*(.66+.13*row),base.y()+(.24*row-.35)*t,
+            base.z()-(.18*row)*t);
+    }
+    public static Point guardTransition(int index,double t,double clock,double amount){
+        Point a=fourthIdle(index,t,clock), b=guard(index,t,clock);
+        double aa=atan2(a.x(),a.z()), bb=atan2(b.x(),b.z());
+        double angle=aa+atan2(sin(bb-aa),cos(bb-aa))*amount;
+        double r=hypot(a.x(),a.z())*(1-amount)+hypot(b.x(),b.z())*amount;
+        return new Point(r*sin(angle),a.y()*(1-amount)+b.y()*amount,r*cos(angle));
+    }
     public static double radius(double t){return .205-.143*pow(t,2.6);}
 }
