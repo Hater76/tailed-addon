@@ -13,11 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets="net.saberart.ninshuorigins.client.entity.player.jin.JinAppendageRenderer",remap=false)
 public abstract class MantleHook {
     // Only change the visual lookup. The server and wheel still see Gyuki stage four.
-    @ModifyArgs(method="render",at=@At(value="INVOKE",
+    @ModifyArg(method="render", index=1, require=1,at=@At(value="INVOKE",
         target="Lnet/saberart/ninshuorigins/client/entity/player/jin/JinAppendageRenderer;profile(II)Lnet/saberart/ninshuorigins/client/entity/player/jin/JinAppendageRenderer$Profile;"),remap=false)
-    private void tails$original(org.spongepowered.asm.mixin.injection.invoke.arg.Args args){
-        int beast=args.get(0), stage=args.get(1);
-        if(beast==8 && stage==4) args.set(1,2);
+    private int tails$original(int beast, int stage){
+        return beast==8 && stage==4 ? 2 : stage;
     }
 
     @Inject(method="render",at=@At("HEAD"),cancellable=true,remap=false)
