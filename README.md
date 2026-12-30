@@ -32,3 +32,10 @@ Minecraft 1.20.1 • Forge 47.4.0 • Java 17 • Ninshu Origins 0.4.2.7.1-1.20.
 У F5 оглянь покров спереду, збоку та ззаду. У другій формі пройдися, розбіжися, підстрибни й зупинися. У третій перевір два послідовні удари по мобу, а також удар за стіною. На 320 майстерності перевір у колесі окрему четверту форму й порахуй щупальця. Перемкнися назад у другу форму після відновлення. Повтори з іншим клієнтом.
 
 Тести checks/Test.java перевіряють рух та траєкторії. Повну збірку Forge і відображення в Minecraft треба перевірити окремо.
+
+## 0.3.2 — intermediate animation update
+- Stage 3: traveling whip sweep, 14-tick cycle, collision checked on ticks 4–9; damage unchanged.
+- Stage 4: eight textured tentacles curl around the player using Ninshu's synchronized isBlocking flag. Native guard mechanics unchanged. Normal stage-four rendering resumes on release.
+- Chakra wisps: adjusted motion amplitude and speed.
+- Native technique category is not implemented in this intermediate update.
+- Standalone Java curve/gait tests passed; full Forge build and in-game rendering not verified.

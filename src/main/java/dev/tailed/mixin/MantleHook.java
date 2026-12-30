@@ -24,6 +24,10 @@ public abstract class MantleHook {
             MultiBufferSource buffers,int light,float walk,float amount,float partial,CallbackInfo ci){
         if(!(e instanceof Player p)) return;
         int stage=Tailed.stage(p);
+        if(stage==4){
+            if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial)) ci.cancel();
+            return;
+        }
         if(stage<1 || stage>3) return;
         ci.cancel();
         if(!p.isInvisible() && !p.isSpectator())

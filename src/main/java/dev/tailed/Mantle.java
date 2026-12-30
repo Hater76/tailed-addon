@@ -82,17 +82,30 @@ public final class Mantle {
                 boolean use=side!=0 && motion!=null && motion.side()==side;
                 double age=use?p.level().getGameTime()-motion.time()+partial:-1;
                 Physical.draw(pose.last(),source,light,side,clock,age,
-                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching());
+                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1);
             }
         }
+    }
+    private static final java.util.Map<Player,double[]> GUARDS=new java.util.WeakHashMap<>();
+    public static boolean guard(Player p,PoseStack pose,MultiBufferSource source,int light,float partial){
+        double[] state=GUARDS.computeIfAbsent(p,k->new double[]{-1,0,0});
+        if(state[0]!=p.tickCount){
+            state[0]=p.tickCount; state[2]=state[1];
+            state[1]+= .35*((Tailed.blocking(p)?1:0)-state[1]);
+        }
+        double amount=state[2]+(state[1]-state[2])*partial;
+        if(amount<.025) return false;
+        for(int i=0;i<8;i++) Physical.draw(pose.last(),source,light,i%2==0?1:-1,
+            p.tickCount+partial,-1,0,0,p.isCrouching(),amount,i);
+        return true;
     }
     private static void wisp(ModelPart part,PoseStack stack,VertexConsumer out,double clock,
                              double x,double y,double z,double w,double h,int seed){
         if(!part.visible) return;
         stack.pushPose();
         part.translateAndRotate(stack);
-        double phase=clock*.19+seed*1.7;
-        Vec3 foot=new Vec3(x,y,z),top=foot.add(.045*sin(phase),-h*(1+.16*cos(phase)),.07+.04*sin(phase));
+        double phase=clock*.15+seed*1.7;
+        Vec3 foot=new Vec3(x,y,z),top=foot.add(.075*sin(phase),-h*(1+.23*cos(phase)),.07+.06*sin(phase));
         Paint paint=new Paint(stack.last(),out,((int)clock+seed*2)%9,9,210);
         for(Vec3 axis:new Vec3[]{new Vec3(w,0,0),new Vec3(0,0,w)}){
             Vec3 tip=axis.scale(.62);

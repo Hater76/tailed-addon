@@ -36,14 +36,17 @@ class Test{
   }
   for(int i=1;i<=4;i++){
     double gap=100;
-    for(int j=12;j<=Curve.STEPS;j++){
-     double t=j/(double)Curve.STEPS;var v=Curve.at(s,t,0,4,0,0);
-     gap=Math.min(gap,Math.hypot(v.x(),v.z()-i)-Curve.radius(t)-.08-.3);
+    for(int age=4;age<=9;age++) for(int j=12;j<=Curve.STEPS;j++){
+      double t=j/(double)Curve.STEPS;var v=Curve.at(s,t,0,age,0,0);
+      gap=Math.min(gap,Math.hypot(v.x(),v.z()-i)-Curve.radius(t)-.08-.3);
     }
-    System.out.println("side "+s+" distance "+i+" clearance "+gap);
-    assert gap<0;
+    assert gap<0 : "distance "+i+" gap "+gap;
   }
-  assert Curve.at(s,1,0,4,0,0).z()==4.35;
-  assert Curve.at(s,1,0,10,0,0).z()<0;
+  assert Curve.at(s,1,0,14,0,0).z()<0;
+  for(int i=0;i<8;i++) for(int j=0;j<=28;j++){
+    var v=Curve.guard(i,j/28.,0);
+    assert Double.isFinite(v.x()+v.y()+v.z());
+    assert Math.hypot(v.x(),v.z())<.8;
+  }
  }
  }}
