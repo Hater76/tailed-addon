@@ -19,13 +19,21 @@ public abstract class MantleHook {
         return beast==8 && stage==4 ? 2 : stage;
     }
 
+    @org.spongepowered.asm.mixin.Unique private boolean tails$restoreBody;
+    @Inject(method="render",at=@At("RETURN"),remap=false)
+    private void tails$restore(LivingEntity e, HumanoidModel<?> model, PoseStack pose, MultiBufferSource buffers,int light,float walk,float amount,float partial,CallbackInfo ci){
+        if(tails$restoreBody){model.body.visible=true;tails$restoreBody=false;}
+    }
     @Inject(method="render",at=@At("HEAD"),cancellable=true,remap=false)
     private void tails$render(LivingEntity e, HumanoidModel<?> model, PoseStack pose,
             MultiBufferSource buffers,int light,float walk,float amount,float partial,CallbackInfo ci){
         if(!(e instanceof Player p)) return;
         int stage=Tailed.stage(p);
         if(stage==4){
-            if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial)) ci.cancel();
+            if(!p.isInvisible() && !p.isSpectator() && Mantle.guard(p,pose,buffers,light,partial)){
+                tails$restoreBody=model.body.visible;
+                model.body.visible=false; // keep native head/horns, suppress native tails
+            }
             return;
         }
         if(stage<1 || stage>3) return;

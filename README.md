@@ -39,3 +39,10 @@ Minecraft 1.20.1 • Forge 47.4.0 • Java 17 • Ninshu Origins 0.4.2.7.1-1.20.
 - Chakra wisps: adjusted motion amplitude and speed.
 - Native technique category is not implemented in this intermediate update.
 - Standalone Java curve/gait tests passed; full Forge build and in-game rendering not verified.
+
+## 0.3.3
+- Native chakra-color hook for Gyuki hair/compatible armor masks, stages 1–3.
+- Sprint tail pose blends toward straight trailing paths.
+- Strike path uses polar interpolation and torso clearance, shared with server hit detection.
+- Guard uses staggered diagonal wraps and retains native head appendages by suppressing only the original body root during guard rendering.
+- Standalone Curve/Gait assertions passed; Forge build and in-game rendering not verified.

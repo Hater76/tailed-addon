@@ -11,6 +11,7 @@ class Test{
   for(int i=21;i<=40;i++)g.update(i,1,true,true,0);
   var run=g.chakra(side,1,0,0,1);
   assert rest.z()>walk.z() && walk.z()>run.z();
+  assert Math.abs(run.y()-.94)<.25;
   assert !run.equals(g.chakra(side,1,0,3,1));
   g.update(41,1,true,false,.42);
   var rise=g.chakra(side,1,0,0,1);
@@ -32,6 +33,7 @@ class Test{
     double t=j/(double)Curve.STEPS;
     var v=Curve.at(s,t,0,age,0,0);
     assert Double.isFinite(v.x()+v.y()+v.z()) && Curve.radius(t)>0;
+    if(t>=.20) assert Math.hypot(v.x(),v.z())>=.69;
    }
   }
   for(int i=1;i<=4;i++){

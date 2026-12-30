@@ -21,6 +21,7 @@ public final class Gait {
     private static double lerp(double a,double b,double t){return a+(b-a)*t;}
     public Curve.Point chakra(int side,double t,double clock,double walk,double partial){
         double run=lerp(previousSpeed,speed,partial);
+        run=min(1,run*1.18);
         double jump=lerp(previousLift,lift,partial);
         double land=lerp(previousBounce,bounce,partial);
         double stride=walk*.6662-3.4*t+side*.85;
@@ -30,6 +31,10 @@ public final class Gait {
         double y=.94+1.48*t*t-.12*sin(PI*t)+.12*t*cos(wave)
             +t*(run*(.23*cos(stride)-.86)-.55*jump-.36*land);
         double z=-.12-2.05*t+.86*t*t*t+t*(.12*sin(wave)-.84*run-.15*jump);
-        return new Curve.Point(side*x,y,z);
+        Curve.Point idle=new Curve.Point(side*x,y,z);
+        Curve.Point straight=new Curve.Point(side*(.125+.32*t+.065*t*sin(stride)),
+            .94+.12*t+.10*t*cos(stride)-.55*t*jump-.36*t*land,
+            -.12-2.75*t+.055*t*sin(wave)-.15*t*jump);
+        return idle.blend(straight,run*run);
     }
 }

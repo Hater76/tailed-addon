@@ -21,21 +21,43 @@ public final class Curve {
         double f=max(0,min(1,(age-1.5*t)/4));
         if(age>8) f*=max(0,(PERIOD-age)/6);
         f=f*f*(3-2*f);
-        double sweep=side*(1.15-2.3*max(0,min(1,(age-3)/7)))*t*t;
-        double reach=4.35*t*t;
-        double flank=side*.25*(1-t)+sweep;
-        double forward=reach*cos(pitch)-.12*(1-t);
-        Point hit=new Point(flank*cos(yaw)-forward*sin(yaw),
-            .94+.37*t+.26*sin(PI*t)-reach*sin(pitch),
-            forward*cos(yaw)+flank*sin(yaw));
-        return idle.blend(hit,f*(1-pow(1-t,5)));
+        // Travel around the outside of the torso before extending forward.
+        double u=max(0,min(1,(t-.10)/.90));
+        double turn=min(1,u/.48);
+        double angle=side*(PI/2-PI*turn*.50);
+        double aim=yaw*min(1,max(0,(u-.48)/.52));
+        double sweep=side*.48*sin(PI*u)*cos((age-3)*PI/7);
+        double r=.28+.54*sin(PI*min(1,u/.65)/2)+3.55*pow(u,2.7);
+        Point hit=new Point(r*sin(angle-aim+sweep),
+            .94+.36*u+.18*sin(PI*u)-3.1*pow(u,2.7)*sin(pitch),
+            r*cos(angle-aim+sweep)-.12*(1-u));
+        double blend=f*(1-pow(1-t,5));
+        double startAngle=atan2(idle.x(),idle.z());
+        double endAngle=atan2(hit.x(),hit.z());
+        double delta=atan2(sin(endAngle-startAngle),cos(endAngle-startAngle));
+        double thetaMix=startAngle+delta*blend;
+        double radial=hypot(idle.x(),idle.z())*(1-blend)+hypot(hit.x(),hit.z())*blend;
+        Point mixed=new Point(radial*sin(thetaMix),idle.y()*(1-blend)+hit.y()*blend,radial*cos(thetaMix));
+        // Keep the entire animated centerline outside the player, including recovery.
+        double clearance=.28+.42*min(1,t/.20);
+        double d=hypot(mixed.x(),mixed.z());
+        if(d<clearance && t>0){
+            double theta=atan2(mixed.x(),mixed.z());
+            if(d<.001) theta=side*PI/2;
+            mixed=new Point(clearance*sin(theta),mixed.y(),clearance*cos(theta));
+        }
+        return mixed;
     }
     public static Point guard(int index,double t,double clock){
         double side=index%2==0?1:-1;
         double row=index/2;
-        double angle=side*(PI-3.8*t);
-        double r=.32+.43*sin(PI*t*.8);
-        return new Point(r*sin(angle),.65+row*.24+.30*t+.035*sin(clock*.12+t*4),r*cos(angle));
+        double phase=index*1.73;
+        double angle=side*(PI-(2.5+.31*row)*t)+.22*sin(phase+5*t)*t;
+        double r=.30+.43*sin(PI*min(1,t/.75)/2)+.055*sin(phase+7*t)*t;
+        double y=.83+(.18+row*.15)*t+side*.27*sin(PI*t)+.14*sin(phase+5*t)*t;
+        if(row==0) y-=.46*t;
+        if(row==3) y+=.35*t;
+        return new Point(r*sin(angle),y+.035*sin(clock*.12+phase+t*4)*t,r*cos(angle));
     }
 
     public static double radius(double t){return .205-.143*pow(t,2.6);}
