@@ -88,7 +88,7 @@ final class Physical {
         }
     }
     private static Vec3 pos(int side,double t,double clock,double age,double yaw,double pitch,boolean crouch,double guard,int index){
-        Curve.Point p=index>=10 ? Curve.guardTransition(index-10,t,clock,guard) : Curve.at(side,t,clock,age,yaw,pitch);
+        Curve.Point p=index>=10 ? Curve.fourthStrike(index-10,t,clock,age,yaw,pitch,guard) : Curve.at(side,t,clock,age,yaw,pitch);
         return new Vec3(p.x(),1.501-p.y()+(crouch?.14*(1-t):0),-p.z());
     }
 }

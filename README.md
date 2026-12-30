@@ -49,3 +49,9 @@ Minecraft 1.20.1 • Forge 47.4.0 • Java 17 • Ninshu Origins 0.4.2.7.1-1.20.
 
 ## 0.3.4
 Stage three renders physical tails only; hair cloak limited to stages one and two. Stage four uses eight continuous procedural tails at rest and during guard, with native horns retained. Both physical forms share the same tail mesh and scale family. Added tapered animated wisps and rising chakra motes. Pure Java curve tests passed; Forge build and in-game visuals not verified.
+
+## 0.3.5
+Stage four uses alternating physical tail strikes in fighting mode, with the same damage and cooldown as stage three. Blocking suppresses strikes. Network protocol 5.
+
+## 0.3.6
+Stage 4 active guard reduces eligible incoming damage by 75% at LivingHurtEvent, before vanilla armor. Bypass-armor and bypass-invulnerability sources are excluded. No persistent armor modifier.

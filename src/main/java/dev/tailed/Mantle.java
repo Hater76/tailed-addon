@@ -44,7 +44,7 @@ public final class Mantle {
             Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
             float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
             for(int side=-1;side<=1;side++){
-                boolean use=side!=0 && motion!=null && motion.side()==side;
+                boolean use=side!=0 && motion!=null && motion.form()==3 && motion.side()==side;
                 double age=use?p.level().getGameTime()-motion.time()+partial:-1;
                 Physical.draw(pose.last(),source,light,side,clock,age,
                     use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),0,side+1);
@@ -104,8 +104,14 @@ public final class Mantle {
         double amount=state[2]+(state[1]-state[2])*partial;
         amount=max(0,min(1,amount));
         amount=amount*amount*(3-2*amount);
-        for(int i=0;i<8;i++) Physical.draw(pose.last(),source,light,i%2==0?1:-1,
-            p.tickCount+partial,-1,0,0,p.isCrouching(),amount,i+10);
+        Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
+        float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
+        for(int i=0;i<8;i++){
+            boolean use=motion!=null && motion.form()==4 && i==(motion.side()==1?2:3) && !Tailed.blocking(p);
+            double age=use?p.level().getGameTime()-motion.time()+partial:-1;
+            Physical.draw(pose.last(),source,light,i%2==0?1:-1,p.tickCount+partial,age,
+                use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),amount,i+10);
+        }
         return true;
     }
     private static void sparks(ModelPart part,PoseStack stack,VertexConsumer out,double clock,int side,int stage){

@@ -75,5 +75,21 @@ public final class Curve {
         double r=hypot(a.x(),a.z())*(1-amount)+hypot(b.x(),b.z())*amount;
         return new Point(r*sin(angle),a.y()*(1-amount)+b.y()*amount,r*cos(angle));
     }
+    public static Point strike(int form,int side,double t,double clock,double age,double yaw,double pitch){
+        return form==4 ? fourthStrike(side==1?2:3,t,clock,age,yaw,pitch,0) : at(side,t,clock,age,yaw,pitch);
+    }
+    public static Point fourthStrike(int index,double t,double clock,double age,double yaw,double pitch,double guard){
+        Point idle=guardTransition(index,t,clock,guard);
+        if(age<0 || age>=PERIOD || (index!=2 && index!=3)) return idle;
+        int side=index%2==0?1:-1;
+        double f=max(0,min(1,(age-1.5*t)/4));
+        if(age>8) f*=max(0,(PERIOD-age)/6);
+        f=f*f*(3-2*f)*(1-guard);
+        Point hit=at(side,t,clock,age,yaw,pitch);
+        double a=atan2(idle.x(),idle.z()), b=atan2(hit.x(),hit.z());
+        double angle=a+atan2(sin(b-a),cos(b-a))*f;
+        double r=hypot(idle.x(),idle.z())*(1-f)+hypot(hit.x(),hit.z())*f;
+        return new Point(r*sin(angle),idle.y()*(1-f)+hit.y()*f,r*cos(angle));
+    }
     public static double radius(double t){return .205-.143*pow(t,2.6);}
 }
