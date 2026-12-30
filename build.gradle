@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+version = '0.1.0'
+group = 'dev.tailed'
+base { archivesName = 'ninshu-tailed-addon' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+minecraft { mappings channel: 'official', version: '1.20.1' }
+repositories { maven { url = "https://repo.spongepowered.org/repository/maven-public/" } }
+
+
+dependencies {
+    compileOnly "org.spongepowered:mixin:0.8.5"
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+}
+
+jar {
+    manifest { attributes("MixinConfigs": "tailedaddon.mixins.json") }
+    // net/saberart holds empty compile-time stubs of Ninshu classes: never ship them
+    exclude 'net/saberart/**'
+}
+jar.finalizedBy 'reobfJar'
