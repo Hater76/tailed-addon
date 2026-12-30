@@ -1,6 +1,27 @@
 import dev.tailed.Curve;
+import dev.tailed.Gait;
 class Test{
  public static void main(String[] a){
+ for(int side:new int[]{-1,1}){
+  Gait g=new Gait();
+  g.update(0,0,false,true,0);
+  var rest=g.chakra(side,1,0,0,1);
+  for(int i=1;i<=20;i++)g.update(i,.65,false,true,0);
+  var walk=g.chakra(side,1,0,0,1);
+  for(int i=21;i<=40;i++)g.update(i,1,true,true,0);
+  var run=g.chakra(side,1,0,0,1);
+  assert rest.z()>walk.z() && walk.z()>run.z();
+  assert !run.equals(g.chakra(side,1,0,3,1));
+  g.update(41,1,true,false,.42);
+  var rise=g.chakra(side,1,0,0,1);
+  assert rise.y()<run.y();
+  for(int i=42;i<=50;i++)g.update(i,1,true,false,-.4);
+  var drop=g.chakra(side,1,0,0,1);
+  assert drop.y()>run.y();
+  g.update(51,1,true,true,0);
+  assert g.chakra(side,1,0,0,1).y()<drop.y();
+  assert g.chakra(side,0,12,5,1).equals(new Curve.Point(.125*side,.94,-.12));
+ }
  for(int i=0;i<=100;i++){double t=i/100.; var mid=Curve.at(0,t,12,4,1,1);assert mid.equals(Curve.at(0,t,12,-1,0,0));assert mid.z()<0;}
  for(int s:new int[]{-1,1}){
   for(int i=0;i<=100;i++){

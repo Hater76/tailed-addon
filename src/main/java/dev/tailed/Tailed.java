@@ -21,7 +21,7 @@ import net.saberart.ninshuorigins.common.data.tailedbeast.JinForms;
 @Mod.EventBusSubscriber(modid="tailedaddon")
 public final class Tailed {
     private static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(
-        new ResourceLocation("tailedaddon","motion"),()->"2","2"::equals,"2"::equals);
+        new ResourceLocation("tailedaddon","motion"),()->"3","3"::equals,"3"::equals);
     public record Motion(UUID id,long time,int side,float yaw,float pitch){
         void write(FriendlyByteBuf b){
             b.writeUUID(id); b.writeLong(time); b.writeByte(side); b.writeFloat(yaw); b.writeFloat(pitch);

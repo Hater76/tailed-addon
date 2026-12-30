@@ -18,7 +18,7 @@ public final class Mantle {
     }
     private static final ResourceLocation[] CORE={null,texture("firstform_bijuu2"),
         texture("secondform_bijuu"),texture("thirdform_bijuu")};
-    private static final ResourceLocation[] FIRE={null,null,texture("secondform_redtail"),texture("thirdform_redtail")};
+    private static final ResourceLocation[] FIRE={null,texture("firstform_redtail"),texture("secondform_redtail"),texture("thirdform_redtail")};
     private static final int LIGHT=0xf000f0;
     // Longitudinal pivots and core widths in redtailcloak2/3, in model pixels.
     private static final double[] Z={1.92188,10.48438,17.79688,24.39063,31.70313,35.5625};
@@ -36,8 +36,9 @@ public final class Mantle {
             point(a,n,0,0); point(b,n,1,0); point(c,n,1,1); point(d,n,0,1);
         }
     }
+    private static final java.util.Map<Player,Gait> GAITS=new java.util.WeakHashMap<>();
     public static void draw(Player p,HumanoidModel<?> m,PoseStack pose,MultiBufferSource source,
-                            float partial,int stage){
+                            int light,float walk,float amount,float partial,int stage){
         int tick=p.tickCount;
         VertexConsumer out=source.getBuffer(RenderType.entityTranslucentCull(CORE[stage]));
         boolean slim=p instanceof AbstractClientPlayer client && "slim".equals(client.getModelName());
@@ -49,27 +50,55 @@ public final class Mantle {
         shell(m.leftArm,pose,out,tick,-1,y,-2,w,12,4,.5);
         shell(m.rightLeg,pose,out,tick,-2,0,-2,4,12,4,.5);
         shell(m.leftLeg,pose,out,tick,-2,0,-2,4,12,4,.5);
-        if(stage==1) return;
-        Tailed.Motion motion=stage==3?Tailed.visuals.get(p.getUUID()):null;
-        float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
-        Vec3[][] paths=new Vec3[stage][];
-        for(int i=0;i<stage;i++){
-            int side=i==0?-1:i==1?1:0;
-            boolean use=motion!=null && motion.side()==side && side!=0;
-            double age=use?p.level().getGameTime()-motion.time()+partial:-1;
-            Vec3[] path=paths[i]=new Vec3[Z.length];
-            for(int j=0;j<Z.length;j++){
-                double t=(Z[j]-Z[0])/(Z[5]-Z[0]);
-                Curve.Point v=Curve.at(side,t,tick+partial,age,use?toRadians(motion.yaw()-body):0,
-                                        use?toRadians(motion.pitch()):0);
-                path[j]=new Vec3(v.x()-(stage==2?.125*side*(1-t):0),
-                    1.501-v.y()+(p.isCrouching()?.14*(1-t):0),-v.z());
+        double clock=tick+partial;
+        Vec3[][] paths=new Vec3[2][Z.length];
+        if(stage==2){
+            Gait gait=GAITS.computeIfAbsent(p,key->new Gait());
+            gait.update(tick,amount,p.isSprinting(),p.onGround(),p.getY()-p.yo);
+            for(int i=0;i<2;i++){
+                for(int j=0;j<Z.length;j++){
+                    double t=(Z[j]-Z[0])/(Z[5]-Z[0]);
+                    Curve.Point v=gait.chakra(i==0?-1:1,t,clock,walk,partial);
+                    paths[i][j]=new Vec3(v.x(),1.501-v.y()+(p.isCrouching()?.14*(1-t):0),-v.z());
+                }
+                tail(paths[i],new Paint(pose.last(),out,(tick+i*4)%24,24,235),false);
             }
-            tail(path,new Paint(pose.last(),out,(tick+i*4)%24,24,235),false);
         }
         VertexConsumer flames=source.getBuffer(RenderType.entityTranslucent(FIRE[stage]));
-        for(int i=0;i<stage;i++)
+        if(stage==2) for(int i=0;i<2;i++)
             tail(paths[i],new Paint(pose.last(),flames,(tick+i*3)%9,9,200),true);
+        // Stagger wisps and attach each to a local model pivot.
+        for(int side:new int[]{-1,1}){
+            wisp(m.body,pose,flames,clock,side*.255,.22,.145,.16,.52,side+2);
+            wisp(m.body,pose,flames,clock,side*.20,.62,.18,.18,.46,side+4);
+            wisp(side<0?m.rightArm:m.leftArm,pose,flames,clock,side*.14,.45,.065,.13,.43,side+6);
+            wisp(side<0?m.rightLeg:m.leftLeg,pose,flames,clock,side*.125,.6,.12,.11,.38,side+8);
+            wisp(m.head,pose,flames,clock,side*.21,-.27,.24,.12,.37,side+10);
+        }
+        if(stage==3){
+            Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
+            float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
+            for(int side=-1;side<=1;side++){
+                boolean use=side!=0 && motion!=null && motion.side()==side;
+                double age=use?p.level().getGameTime()-motion.time()+partial:-1;
+                Physical.draw(pose.last(),source,light,side,clock,age,
+                    use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching());
+            }
+        }
+    }
+    private static void wisp(ModelPart part,PoseStack stack,VertexConsumer out,double clock,
+                             double x,double y,double z,double w,double h,int seed){
+        if(!part.visible) return;
+        stack.pushPose();
+        part.translateAndRotate(stack);
+        double phase=clock*.19+seed*1.7;
+        Vec3 foot=new Vec3(x,y,z),top=foot.add(.045*sin(phase),-h*(1+.16*cos(phase)),.07+.04*sin(phase));
+        Paint paint=new Paint(stack.last(),out,((int)clock+seed*2)%9,9,210);
+        for(Vec3 axis:new Vec3[]{new Vec3(w,0,0),new Vec3(0,0,w)}){
+            Vec3 tip=axis.scale(.62);
+            paint.face(top.subtract(tip),top.add(tip),foot.add(axis),foot.subtract(axis));
+        }
+        stack.popPose();
     }
     private static void shell(ModelPart part,PoseStack stack,VertexConsumer out,int tick,
                               double x,double y,double z,double w,double h,double d,double r){

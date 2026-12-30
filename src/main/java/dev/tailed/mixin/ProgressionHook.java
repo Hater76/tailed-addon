@@ -13,8 +13,9 @@ public abstract class ProgressionHook {
     @Inject(method="<clinit>",at=@At("RETURN"),remap=false)
     private static void tails$register(CallbackInfo ci){
         if(DEFAULT_REQUIREMENTS[8].length!=2) return;
-        int[] stages=Arrays.copyOf(DEFAULT_REQUIREMENTS[8],3);
+        int[] stages=Arrays.copyOf(DEFAULT_REQUIREMENTS[8],4);
         stages[2]=240;
+        stages[3]=320;
         DEFAULT_REQUIREMENTS[8]=stages;
     }
 }
