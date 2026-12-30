@@ -67,23 +67,35 @@ final class Physical {
             frames[i]=new Frame(c,across,up);
         }
         Vec3[] v=new Vec3[8];
-        for(double[] b:PARTS){
+        for(double[] original:PARTS){
+            int first=java.util.Arrays.binarySearch(CUTS,original[0]);
+            int last=java.util.Arrays.binarySearch(CUTS,original[3]);
+            for(int segment=first;segment<last;segment++){
+            double[] b=original.clone();
+            b[0]=CUTS[segment]; b[3]=CUTS[segment+1];
+            double lo=(b[0]-original[0])/(original[3]-original[0]);
+            double hi=(b[3]-original[0])/(original[3]-original[0]);
             for(int k=0;k<8;k++){
                 Frame f=frames[java.util.Arrays.binarySearch(CUTS,b[(k&1)==0?0:3])];
                 v[k]=f.point(b[(k&2)==0?1:4],b[(k&4)==0?2:5]);
             }
             for(int i=0;i<6;i++){
+                if(i==1 && segment!=last-1 || i==3 && segment!=first) continue;
                 int[] face=FACES[i];
                 Vec3 n=v[face[1]].subtract(v[face[0]]).cross(v[face[3]].subtract(v[face[0]])).normalize();
                 int j=6+4*i;
                 for(int k=0;k<4;k++){
                     Vec3 p=v[face[k]];
-                    float u=(float)(b[j]+((k==1||k==2)?b[j+2]:0))/128f;
+                    double uFrac=(k==1||k==2)?1:0;
+                    if(i==0||i==4||i==5) uFrac=lo+(hi-lo)*uFrac;
+                    if(i==2) uFrac=1-hi+(hi-lo)*uFrac;
+                    float u=(float)(b[j]+uFrac*b[j+2])/128f;
                     float w=(float)(b[j+1]+(k>=2?b[j+3]:0))/128f;
                     out.vertex(pose.pose(),(float)p.x,(float)p.y,(float)p.z).color(255,255,255,255)
                         .uv(u,w).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
                         .normal(pose.normal(),(float)n.x,(float)n.y,(float)n.z).endVertex();
                 }
+            }
             }
         }
     }

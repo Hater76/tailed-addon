@@ -33,8 +33,10 @@ public final class Curve {
             r*cos(angle-aim+sweep)-.12*(1-u));
         double blend=f*(1-pow(1-t,5));
         double startAngle=atan2(idle.x(),idle.z());
-        double endAngle=atan2(hit.x(),hit.z());
-        double delta=atan2(sin(endAngle-startAngle),cos(endAngle-startAngle));
+        double endAngle=angle-aim+sweep;
+        double delta=endAngle-startAngle;
+        // Keep the same side of the body throughout the strike.
+
         double thetaMix=startAngle+delta*blend;
         double radial=hypot(idle.x(),idle.z())*(1-blend)+hypot(hit.x(),hit.z())*blend;
         Point mixed=new Point(radial*sin(thetaMix),idle.y()*(1-blend)+hit.y()*blend,radial*cos(thetaMix));
@@ -64,14 +66,19 @@ public final class Curve {
     public static Point fourthIdle(int index,double t,double clock){
         int side=index%2==0?1:-1;
         int row=index/2;
-        Point base=at(side,t,clock+row*4,-1,0,0);
-        return new Point(base.x()*(.66+.13*row),base.y()+(.24*row-.35)*t,
-            base.z()-(.18*row)*t);
+        double theta=side*(PI-(.35+.42*row)*sin(PI*t*.72));
+        double r=.28+(1.65+.10*row)*sin(PI*t*.68);
+        return new Point(r*sin(theta)+.09*t*sin(clock*.12+index*1.7),
+            .94+(.72+.39*row)*t*t+.12*t*sin(clock*.10+index*1.4-3*t),
+            r*cos(theta));
     }
     public static Point guardTransition(int index,double t,double clock,double amount){
         Point a=fourthIdle(index,t,clock), b=guard(index,t,clock);
         double aa=atan2(a.x(),a.z()), bb=atan2(b.x(),b.z());
-        double angle=aa+atan2(sin(bb-aa),cos(bb-aa))*amount;
+        double side=index%2==0?1:-1;
+        if(side*aa<0) aa+=side*2*PI;
+        if(side*bb<0) bb+=side*2*PI;
+        double angle=aa+(bb-aa)*amount;
         double r=hypot(a.x(),a.z())*(1-amount)+hypot(b.x(),b.z())*amount;
         return new Point(r*sin(angle),a.y()*(1-amount)+b.y()*amount,r*cos(angle));
     }
@@ -86,10 +93,7 @@ public final class Curve {
         if(age>8) f*=max(0,(PERIOD-age)/6);
         f=f*f*(3-2*f)*(1-guard);
         Point hit=at(side,t,clock,age,yaw,pitch);
-        double a=atan2(idle.x(),idle.z()), b=atan2(hit.x(),hit.z());
-        double angle=a+atan2(sin(b-a),cos(b-a))*f;
-        double r=hypot(idle.x(),idle.z())*(1-f)+hypot(hit.x(),hit.z())*f;
-        return new Point(r*sin(angle),idle.y()*(1-f)+hit.y()*f,r*cos(angle));
+        return idle.blend(hit,f);
     }
     public static double radius(double t){return .205-.143*pow(t,2.6);}
 }
