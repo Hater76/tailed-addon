@@ -13,7 +13,7 @@ public abstract class CombatHook {
         target="Lnet/saberart/ninshuorigins/common/combat/JinCombat;GUARD_RESPONSES:Ljava/util/Map;"),
         cancellable=true,remap=false)
     private static void tails$strike(ServerPlayer p, boolean heavy, CallbackInfoReturnable<Boolean> result){
-        if(Tailed.stage(p)==2){
+        if(Tailed.stage(p)==3){
             Tailed.start(p);
             result.setReturnValue(true);
         }

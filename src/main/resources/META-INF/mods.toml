@@ -4,9 +4,9 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="tailedaddon"
-version="0.1.0"
+version="0.2.0"
 displayName="Ninshu Tailed Addon"
-description="Eight tails: chakra mantle and twin tentacle strikes."
+description="Eight tails: chakra mantle and three chakra tails and alternating strikes."
 
 [[dependencies.tailedaddon]]
 modId="forge"

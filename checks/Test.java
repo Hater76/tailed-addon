@@ -1,11 +1,12 @@
 import dev.tailed.Curve;
 class Test{
  public static void main(String[] a){
+ for(int i=0;i<=100;i++){double t=i/100.; var mid=Curve.at(0,t,12,4,1,1);assert mid.equals(Curve.at(0,t,12,-1,0,0));assert mid.z()<0;}
  for(int s:new int[]{-1,1}){
   for(int i=0;i<=100;i++){
    double age=i*.1;var root=Curve.at(s,0,0,age,0,0);
-   assert Math.abs(root.x()-.14*s)<1e-6;
-   assert Math.abs(root.z()+.18)<1e-6;
+   assert Math.abs(root.x()-.25*s)<1e-6;
+   assert Math.abs(root.z()+.12)<1e-6;
    for(int j=0;j<=Curve.STEPS;j++){
     double t=j/(double)Curve.STEPS;
     var v=Curve.at(s,t,0,age,0,0);

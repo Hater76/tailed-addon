@@ -21,7 +21,7 @@ import net.saberart.ninshuorigins.common.data.tailedbeast.JinForms;
 @Mod.EventBusSubscriber(modid="tailedaddon")
 public final class Tailed {
     private static final SimpleChannel NET=NetworkRegistry.newSimpleChannel(
-        new ResourceLocation("tailedaddon","motion"),()->"1","1"::equals,"1"::equals);
+        new ResourceLocation("tailedaddon","motion"),()->"2","2"::equals,"2"::equals);
     public record Motion(UUID id,long time,int side,float yaw,float pitch){
         void write(FriendlyByteBuf b){
             b.writeUUID(id); b.writeLong(time); b.writeByte(side); b.writeFloat(yaw); b.writeFloat(pitch);
@@ -51,7 +51,7 @@ public final class Tailed {
     }
     public static boolean busy(ServerPlayer p){
         Strike s=strikes.get(p);
-        return s!=null && p.level().getGameTime()-s.motion.time()<Curve.PERIOD && stage(p)==2;
+        return s!=null && p.level().getGameTime()-s.motion.time()<Curve.PERIOD && stage(p)==3;
     }
     public static void start(ServerPlayer p){
         if(busy(p)) return;
@@ -68,7 +68,7 @@ public final class Tailed {
         if(s==null || s.hit) return;
         Motion m=s.motion;
         long age=p.level().getGameTime()-m.time();
-        if(age>5 || stage(p)!=2 || p.isPassenger() || !p.isAlive()){s.hit=true;return;}
+        if(age>5 || stage(p)!=3 || p.isPassenger() || !p.isAlive()){s.hit=true;return;}
         if(age<3) return;
         Vec3 prev=p.position().add(0,.9,0);
         for(int i=1;i<=Curve.STEPS;i++){
