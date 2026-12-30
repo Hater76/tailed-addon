@@ -18,37 +18,27 @@ public final class Curve {
             .94-.10*sin(PI*t)+1.43*t*t+.16*t*cos(phase),
             -.12-2.15*t+.76*t*t*t+.18*t*sin(phase));
         if(age<0||age>=PERIOD) return idle;
-        double f=max(0,min(1,(age-1.5*t)/4));
-        if(age>8) f*=max(0,(PERIOD-age)/6);
-        f=f*f*(3-2*f);
-        // Travel around the outside of the torso before extending forward.
-        double u=max(0,min(1,(t-.10)/.90));
-        double turn=min(1,u/.48);
-        double angle=side*(PI/2-PI*turn*.50);
-        double aim=yaw*min(1,max(0,(u-.48)/.52));
-        double sweep=side*.48*sin(PI*u)*cos((age-3)*PI/7);
-        double r=.28+.54*sin(PI*min(1,u/.65)/2)+3.55*pow(u,2.7);
-        Point hit=new Point(r*sin(angle-aim+sweep),
-            .94+.36*u+.18*sin(PI*u)-3.1*pow(u,2.7)*sin(pitch),
-            r*cos(angle-aim+sweep)-.12*(1-u));
-        double blend=f*(1-pow(1-t,5));
-        double startAngle=atan2(idle.x(),idle.z());
-        double endAngle=angle-aim+sweep;
-        double delta=endAngle-startAngle;
-        // Keep the same side of the body throughout the strike.
-
-        double thetaMix=startAngle+delta*blend;
-        double radial=hypot(idle.x(),idle.z())*(1-blend)+hypot(hit.x(),hit.z())*blend;
-        Point mixed=new Point(radial*sin(thetaMix),idle.y()*(1-blend)+hit.y()*blend,radial*cos(thetaMix));
-        // Keep the entire animated centerline outside the player, including recovery.
-        double clearance=.28+.42*min(1,t/.20);
-        double d=hypot(mixed.x(),mixed.z());
-        if(d<clearance && t>0){
-            double theta=atan2(mixed.x(),mixed.z());
-            if(d<.001) theta=side*PI/2;
-            mixed=new Point(clearance*sin(theta),mixed.y(),clearance*cos(theta));
+        return attack(idle,side,t,age,yaw,pitch);
+    }
+    private static Point attack(Point idle,int side,double t,double age,double yaw,double pitch){
+        if(age<=0 || age>=PERIOD) return idle;
+        double f=sin(PI*age/PERIOD); f=f*f;
+        double u=max(0,(t-.22)/.78);
+        double theta=side*(PI-PI*min(1,t/.65))-max(-.65,min(.65,yaw))*u;
+        double r=.28+.65*min(1,t/.22)+2.95*u;
+        Point target=new Point(r*sin(theta),.94+.25*sin(PI*t)-u*sin(pitch),r*cos(theta));
+        double w=f*min(1,t/.18);
+        double a=atan2(idle.x(),idle.z());
+        if(side*a<0) a+=side*2*PI;
+        double angleMix=a+(theta-a)*w;
+        double radiusMix=hypot(idle.x(),idle.z())*(1-w)+r*w;
+        Point v=new Point(radiusMix*sin(angleMix),idle.y()*(1-w)+target.y()*w,radiusMix*cos(angleMix));
+        double d=hypot(v.x(),v.z()), clearance=.28+.42*min(1,t/.20);
+        if(t>0 && d<clearance){
+            double angle=d<.001?side*PI/2:atan2(v.x(),v.z());
+            v=new Point(clearance*sin(angle),v.y(),clearance*cos(angle));
         }
-        return mixed;
+        return v;
     }
     public static Point guard(int index,double t,double clock){
         double side=index%2==0?1:-1;
@@ -89,11 +79,7 @@ public final class Curve {
         Point idle=guardTransition(index,t,clock,guard);
         if(age<0 || age>=PERIOD || (index!=2 && index!=3)) return idle;
         int side=index%2==0?1:-1;
-        double f=max(0,min(1,(age-1.5*t)/4));
-        if(age>8) f*=max(0,(PERIOD-age)/6);
-        f=f*f*(3-2*f)*(1-guard);
-        Point hit=at(side,t,clock,age,yaw,pitch);
-        return idle.blend(hit,f);
+        return idle.blend(attack(idle,side,t,age,yaw,pitch),1-guard);
     }
     public static double radius(double t){return .205-.143*pow(t,2.6);}
 }
