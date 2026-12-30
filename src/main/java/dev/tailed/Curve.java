@@ -54,12 +54,13 @@ public final class Curve {
     // Eight independent idle paths share the same scale as the three-tail form.
     public static Point fourthIdle(int index,double t,double clock){return fourthIdle(index,t,clock,0);}
     public static Point fourthIdle(int index,double t,double clock,double run){
-        int side=index%2==0?1:-1, row=index/2;
-        double angle=side*(PI-(.25+.34*row)*t);
-        double r=.12+1.75*t;
-        Point idle=new Point(r*sin(angle)+side*.07*(1-t)+.035*t*sin(clock*.12-3*t+index),
-            .94+(.30+.38*row)*t+.45*t*t+.045*t*sin(clock*.10-4*t+index),
-            r*cos(angle));
+        int side=index%2==0?1:-1;
+        int row=index/2;
+        double theta=side*(PI-(.35+.42*row)*sin(PI*t*.72));
+        double r=.12+(1.65+.10*row)*sin(PI*t*.68);
+        Point idle=new Point(r*sin(theta)+.09*t*sin(clock*.12+index*1.7),
+            .94+(.72+.39*row)*t*t+.12*t*sin(clock*.10+index*1.4-3*t),
+            r*cos(theta));
         return running(idle,side,row,t,clock,run);
     }
     public static Point guardTransition(int index,double t,double clock,double amount){
@@ -76,14 +77,14 @@ public final class Curve {
         return new Point(r*sin(angle),a.y()*(1-amount)+b.y()*amount,r*cos(angle));
     }
     public static Point strike(int form,int side,double t,double clock,double age,double yaw,double pitch){
-        return form==4 ? fourthStrike(side==1?2:3,t,clock,age,yaw,pitch,0) : at(side,t,clock,age,yaw,pitch);
+        return form==4 ? fourthStrike(side==1?6:7,t,clock,age,yaw,pitch,0) : at(side,t,clock,age,yaw,pitch);
     }
     public static Point fourthStrike(int index,double t,double clock,double age,double yaw,double pitch,double guard){
         return fourthStrike(index,t,clock,age,yaw,pitch,guard,0);
     }
     public static Point fourthStrike(int index,double t,double clock,double age,double yaw,double pitch,double guard,double run){
         Point idle=guardTransition(index,t,clock,guard,run);
-        if(age<0 || age>=PERIOD || (index!=2 && index!=3)) return idle;
+        if(age<0 || age>=PERIOD || (index!=6 && index!=7)) return idle;
         int side=index%2==0?1:-1;
         return idle.blend(attack(idle,side,t,age,yaw,pitch),1-guard);
     }

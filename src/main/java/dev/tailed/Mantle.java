@@ -111,7 +111,7 @@ public final class Mantle {
         Tailed.Motion motion=Tailed.visuals.get(p.getUUID());
         float body=Mth.rotLerp(partial,p.yBodyRotO,p.yBodyRot);
         for(int i=0;i<8;i++){
-            boolean use=motion!=null && motion.form()==4 && i==(motion.side()==1?2:3) && !Tailed.blocking(p);
+            boolean use=motion!=null && motion.form()==4 && i==(motion.side()==1?6:7) && !Tailed.blocking(p);
             double age=use?p.level().getGameTime()-motion.time()+partial:-1;
             Physical.draw(pose.last(),source,light,i%2==0?1:-1,p.tickCount+partial,age,
                 use?toRadians(motion.yaw()-body):0,use?toRadians(motion.pitch()):0,p.isCrouching(),amount,i+10,gait.run(partial));

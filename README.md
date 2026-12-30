@@ -55,3 +55,6 @@ Stage four uses alternating physical tail strikes in fighting mode, with the sam
 
 ## 0.3.6
 Stage 4 active guard reduces eligible incoming damage by 75% at LivingHurtEvent, before vanilla armor. Bypass-armor and bypass-invulnerability sources are excluded. No persistent armor modifier.
+
+### 0.3.10 — partial update
+Restores the curved, vertically layered fourth-form idle paths from 0.3.7 (with the closer root and running blend from 0.3.9). Both client and server now select upper tentacles 6/7 for attacks. Fifth form and ability category are not implemented in this archive. Existing clearance assertion in checks/Test.java fails; Forge compilation and in-game rendering remain unverified.
